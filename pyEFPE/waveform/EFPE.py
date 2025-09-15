@@ -479,7 +479,7 @@ class pyEFPE:
 		N2ms = self.compute_N2m_exact(N2m_interp_ts_eval_flat, N2m_interp_idxs_flat).reshape(N2m_interp_ts_eval.shape)
 		
 		#obtain the coefficients of the polynomials, choose the same order as the RK, and since modes are smooth functions of e2, we expect the error to be similar to RK error of e2
-		self.N2m_interp_coefs = np.transpose(np.polyfit(N2m_interp_xs, np.transpose(N2ms), self.sol.Qs[0].shape[2]))
+		self.N2m_interp_coefs = np.polyfit(N2m_interp_xs, np.transpose(N2ms), self.sol.Qs[0].shape[2])
 		
 	#function to compute the interpolated newtonian amplitudes
 	def compute_N2m_interpolated(self, times, interp_idxs):
@@ -487,27 +487,18 @@ class pyEFPE:
 		#compute the xs for polinomial interpolation
 		x = (times - self.N2m_interp_ts[interp_idxs])/self.N2m_interp_hs[interp_idxs]
 		
-		#compute the polynomial coeficients
-		coefs = np.transpose(self.N2m_interp_coefs[interp_idxs])
-		
 		#now compute the polynomial using Horners method
-		N2m = coefs[0]
-		for c in coefs[1:]:
-			N2m = c + N2m*x
+		N2m = self.N2m_interp_coefs[0, interp_idxs]
+		for c in self.N2m_interp_coefs[1:]:
+			N2m = c[interp_idxs] + N2m*x
 		
 		return N2m
 
 	#function to compute the amplitudes given an input array of times
 	def compute_Amplitudes(self, times, m, interp_idxs):
 
-		#compute the newtonian amplitudes
-		N2m = self.compute_N2m(times, interp_idxs)
-
-		#compute precession amplitudes
-		Apc_prec = self.compute_Apc_prec(times, m)
-		
-		#return the mode amplitudes h2m
-		return Apc_prec*N2m[:,np.newaxis]
+		#multiply the precession amplitudes by the Newtonian amplitudes
+		return self.compute_Apc_prec(times, m)*(self.compute_N2m(times, interp_idxs)[:,np.newaxis])
 	
 	#function to compute the amplitudes using the SUA
 	def SUA_Amplitudes(self, times, m, interp_idxs, T_SPA):

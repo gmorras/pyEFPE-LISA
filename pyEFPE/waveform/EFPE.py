@@ -489,8 +489,8 @@ class pyEFPE:
 		
 		#now compute the polynomial using Horners method
 		N2m = self.N2m_interp_coefs[0, interp_idxs]
-		for c in self.N2m_interp_coefs[1:]:
-			N2m = c[interp_idxs] + N2m*x
+		for i in range(1, len(self.N2m_interp_coefs)):
+			N2m = self.N2m_interp_coefs[i, interp_idxs] + N2m*x
 		
 		return N2m
 

@@ -607,18 +607,23 @@ class pyEFPE:
 			i_valid = (times>=self.sol.all_ts[0]) & (times<=self.sol.all_ts[-1])
 			valid_times = times[i_valid]
 		
+		#compute length of valid times
+		valid_len = len(valid_times)
+		
 		#find the values of interp_idxs for each time
 		t_idxs, interp_idxs = sorted_vals_in_intervals(valid_times, self.sol.all_ts[self.mode_interp_idx], self.sol.all_ts[self.mode_interp_idx+1])
-		
+		ts_compute = valid_times[t_idxs]
+		del valid_times
+
 		#compute the Amplitudes
-		Amps = self.compute_Amplitudes(valid_times[t_idxs], self.necessary_modes[interp_idxs,0], interp_idxs)
+		Amps = self.compute_Amplitudes(ts_compute, self.necessary_modes[interp_idxs,0], interp_idxs)
 		
 		#find segment of Runge-Kutta each interp_idx is in
 		idxs_t_interp = self.mode_interp_idx[interp_idxs]
 		
 		#compute the phases
-		xs = (valid_times[t_idxs] - self.sol.ts[idxs_t_interp])/self.sol.hs[idxs_t_interp]
-		del idxs_t_interp
+		xs = (ts_compute - self.sol.ts[idxs_t_interp])/self.sol.hs[idxs_t_interp]
+		del idxs_t_interp, ts_compute
 		phi_t = xs*self.mode_phases_Qs[0][interp_idxs,-1]
 		for iQ in reversed(range(self.mode_phases_Qs[0].shape[1]-1)):
 			phi_t = xs*(self.mode_phases_Qs[0][interp_idxs,iQ] + phi_t)
@@ -635,7 +640,8 @@ class pyEFPE:
 		#add values of the waveform corresponding to the same time together
 		#Since np.bincount only takes 1D weights, take opportunity to transpose to have correct shape (2, frequencies)
 		for iw in range(len(waveform)):
-			waveform[iw,i_valid] = np.bincount(t_idxs, weights=waveform_ts[:,iw], minlength=len(valid_times))
+			waveform[iw,i_valid] = np.bincount(t_idxs, weights=waveform_ts[:,iw], minlength=valid_len)
+		del waveform_ts, i_valid, t_idxs
 
 		#return polarizations, multiplying by h0 prefactor
 		return self.h0_pref*waveform

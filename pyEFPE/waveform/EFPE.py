@@ -609,27 +609,26 @@ class pyEFPE:
 		
 		#find the values of interp_idxs for each time
 		t_idxs, interp_idxs = sorted_vals_in_intervals(valid_times, self.sol.all_ts[self.mode_interp_idx], self.sol.all_ts[self.mode_interp_idx+1])
-		ts_compute = valid_times[t_idxs]
 		
-		#compute the m of each time and mode
-		ms = self.necessary_modes[interp_idxs,0]
-
 		#compute the Amplitudes
-		Amps = self.compute_Amplitudes(valid_times[t_idxs], ms, interp_idxs)
+		Amps = self.compute_Amplitudes(valid_times[t_idxs], self.necessary_modes[interp_idxs,0], interp_idxs)
 		
 		#find segment of Runge-Kutta each interp_idx is in
 		idxs_t_interp = self.mode_interp_idx[interp_idxs]
 		
 		#compute the phases
-		xs = (ts_compute - self.sol.ts[idxs_t_interp])/self.sol.hs[idxs_t_interp]
+		xs = (valid_times[t_idxs] - self.sol.ts[idxs_t_interp])/self.sol.hs[idxs_t_interp]
+		del idxs_t_interp
 		phi_t = xs*self.mode_phases_Qs[0][interp_idxs,-1]
 		for iQ in reversed(range(self.mode_phases_Qs[0].shape[1]-1)):
 			phi_t = xs*(self.mode_phases_Qs[0][interp_idxs,iQ] + phi_t)
 		phi_t+= self.mode_phases_y0[0][interp_idxs]
-
+		del interp_idxs, xs
+		
 		#compute the waveform h(t) = 2*Re(A(t)*e^{-i\phi(t)})
-		waveform_ts = 2*np.real(Amps*((np.cos(phi_t) - 1j*np.sin(phi_t))[:,None]))
-
+		waveform_ts = 2*(Amps.real*(np.cos(phi_t)[:,None]) + Amps.imag*(np.sin(phi_t)[:,None]))
+		del phi_t, Amps
+		
 		#initialize array to store result of adding terms corresponding to same time
 		waveform = np.zeros((2, len(times)), dtype=waveform_ts.dtype)
 

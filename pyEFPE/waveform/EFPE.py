@@ -54,7 +54,7 @@ class pyEFPE:
 		f22_end : float or None
 			Maximum 22 mode frequency in Hz the orbital motion is computed up to.
 			If it is None, we compute all the way to the ISCO. Otherwise, we have f_orbital_end = min(0.5*f22_end, f_ISCO) - Default: None
-		max_duration : float or None
+		max_duration : float
 			Maximum duration (in seconds) up to which to compute the orbital motion (from f22_start) - Default: np.inf
 		phi_start : float
 			Initial orbital phase, in radians - Default: 0

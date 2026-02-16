@@ -54,10 +54,12 @@ class pyEFPE:
 		f22_end : float or None
 			Maximum 22 mode frequency in Hz the orbital motion is computed up to.
 			If it is None, we compute all the way to the ISCO. Otherwise, we have f_orbital_end = min(0.5*f22_end, f_ISCO) - Default: None
+		max_duration : float or None
+			Maximum duration (in seconds) up to which to compute the orbital motion (from f22_start) - Default: np.inf
 		phi_start : float
 			Initial orbital phase, in radians - Default: 0
 		mean_anomaly_start : float
-			initial mean anomaly of quasi keplerian parametrization - Default: 0
+			Initial mean anomaly of quasi keplerian parametrization - Default: 0
 			
 		----------- Optional parameters for solving and computing stuff -----------
 		pn_phase_order: int
@@ -107,6 +109,7 @@ class pyEFPE:
 		          'inclination': 0,
 		          'f22_start': 20,
 		          'f22_end': None,
+		          'max_duration': np.inf,
 		          'phi_start': 0,
 		          'mean_anomaly_start': 0,
 		          'pn_phase_order': 6,
@@ -181,7 +184,7 @@ class pyEFPE:
 		
 		#compute the solution of v(t)=[y, e2, l, dl, DJ2, bpsip, phiz0, zeta0] from Eqs.(101-109) of 2106.10291
 		self.sol      = solve_ivp_RR_eqs_t(self.v_ini, self.PN_derivatives, self.yf, self.m1, self.m2, self.sz_1, self.sz_2, self.sp2_1, self.sp2_2,
-		                              rtol=params['RR_sol_rtol'], atol=params['RR_sol_atol'])
+		                              rtol=params['RR_sol_rtol'], atol=params['RR_sol_atol'], max_duration=params['max_duration'])
 		
 		#compute the SUA constants a_{k,k_max} by solving a system similar to Eq.(127-128) of arXiv:2106.10291
 		self.ak_SUA = compute_ak_SUA(params['SUA_kmax'])

@@ -200,7 +200,7 @@ def compute_h0_pref(m1, m2, dL):
 #here J**2 = L**2 + 2*L*(mu1*sz_1 + mu2*sz_2) + 2*nu*sz_1*sz_2 + (mu1**2)*s2_1 + (mu2**2)*s2_2 + nu*DJ2
 #use scipy solve_ivp and dense output
 #terminate the integration when y reaches y_f
-def solve_ivp_RR_eqs_t(v_ini, PN_derivatives, yf, m1, m2, sz_1, sz_2, sp2_1, sp2_2, rtol=[1e-10, 1e-10, 1e-12, 1e-12, 1e-10, 1e-12, 1e-12, 1e-12], atol=[1e-12, 1e-12,  1e-8,  1e-8, 1e-12,  1e-8,  1e-6,  1e-6]):
+def solve_ivp_RR_eqs_t(v_ini, PN_derivatives, yf, m1, m2, sz_1, sz_2, sp2_1, sp2_2, rtol=[1e-10, 1e-10, 1e-12, 1e-12, 1e-10, 1e-12, 1e-12, 1e-12], atol=[1e-12, 1e-12,  1e-8,  1e-8, 1e-12,  1e-8,  1e-6,  1e-6], max_duration=np.inf):
 	
 	#for the initial time give the 0PN estimate
 	t0 = tLO_func(v_ini[0], v_ini[1], m1, m2)
@@ -218,7 +218,7 @@ def solve_ivp_RR_eqs_t(v_ini, PN_derivatives, yf, m1, m2, sz_1, sz_2, sp2_1, sp2
 	yf_surpassed.terminal = True
 
 	#solve system of differential equations
-	ivp_sol = solve_ivp(dv_dt, [t0, np.inf], v_ini, dense_output=True, method='RK45', events=yf_surpassed, rtol=rtol, atol=atol)
+	ivp_sol = solve_ivp(dv_dt, [t0, t0+max_duration], v_ini, dense_output=True, method='RK45', events=yf_surpassed, rtol=rtol, atol=atol)
 	
 	#estimate the value of the final time from coalescence using final y and e2
 	tf = tLO_func(ivp_sol.y[0,-1], ivp_sol.y[1,-1], m1, m2)
